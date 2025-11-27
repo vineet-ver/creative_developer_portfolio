@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VINEET.AI | Immersive Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Spline Viewer -->
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.54/build/spline-viewer.js"></script>
+
+    <!-- GSAP for High-End Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@200,400,500,600,700&f[]=general-sans@200,300,400,500,600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Clash Display', 'sans-serif'],
+                        sans: ['General Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        'accent': '#E2E2E2',
+                        'dark-bg': '#030303',
+                        'card-bg': '#0A0A0A'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #030303;
+            color: #E2E2E2;
+            cursor: none; /* Hide default cursor */
+            overflow-x: hidden;
+        }
+
+        /* Noise Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: white;
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        
+        /* Preloader */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: 'Clash Display', sans-serif;
+        }
+        .counter {
+            font-size: 8rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        /* Typography Utilities */
+        .reveal-text {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+        
+        .char {
+            display: inline-block;
+            transform-origin: 50% 100%;
+        }
+
+        /* Spline Layering */
+        #spline-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+            opacity: 0;
+        }
+        
+        /* Marquee */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: scroll 20s linear infinite;
+        }
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Smooth scrollbar hide */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Noise Texture -->
+    <div class="noise-overlay"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Preloader -->
+    <div class="preloader">
+        <div class="counter">0%</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 px-8 py-6 flex justify-between items-center mix-blend-difference text-white">
+        <a href="#" class="text-2xl font-display font-bold tracking-tighter hover-magnetic">VINEET.</a>
+        
+        <div class="hidden md:flex items-center gap-12">
+            <div class="text-xs font-mono opacity-60" id="clock">00:00 GMT</div>
+            <div class="flex gap-8 text-sm font-medium">
+                <a href="#work" class="hover-magnetic nav-link relative group">
+                    Work
+                    <span class="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#about" class="hover-magnetic nav-link relative group">
+                    Studio
+                    <span class="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#contact" class="hover-magnetic nav-link relative group">
+                    Contact
+                    <span class="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </div>
+        </div>
+
+        <button class="md:hidden text-white hover-magnetic">
+            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+    </nav>
+
+    <!-- Spline Background (Fixed) -->
+    <div id="spline-container">
+        <!-- Replace url with your file -->
+        <spline-viewer url="https://prod.spline.design/J3E-T0yB8wGkC5-x/scene.splinecode"></spline-viewer>
+    </div>
+
+    <!-- Main Content Wrapper (Relative for scrolling over fixed background) -->
+    <main class="relative z-10">
+
+        <!-- Hero Section -->
+        <section class="h-screen w-full flex flex-col justify-center items-center relative pointer-events-none">
+            <div class="text-center z-10 mix-blend-difference text-white">
+                <div class="overflow-hidden mb-2">
+                    <p class="hero-anim text-sm md:text-base font-mono tracking-[0.2em] uppercase opacity-0 translate-y-full">
+                        Creative Developer
+                    </p>
+                </div>
+                <div class="overflow-hidden">
+                    <h1 class="hero-anim font-display text-6xl md:text-9xl font-bold tracking-tighter opacity-0 translate-y-full leading-[0.9]">
+                        DIGITAL
+                    </h1>
+                </div>
+                <div class="overflow-hidden">
+                    <h1 class="hero-anim font-display text-6xl md:text-9xl font-bold tracking-tighter opacity-0 translate-y-full leading-[0.9]">
+                        REALITIES
+                    </h1>
+                </div>
+                
+                <div class="mt-12 pointer-events-auto opacity-0 hero-btn-anim">
+                    <a href="#work" class="hover-magnetic inline-flex items-center gap-3 px-8 py-4 bg-white text-black rounded-full font-medium text-sm transition-transform hover:scale-105">
+                        <span>Explore Selected Works</span>
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L11 11M11 11V1M11 11H1" stroke="currentColor" stroke-width="1.5"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="absolute bottom-12 left-8 md:left-12 flex flex-col gap-2 font-mono text-xs text-gray-500 mix-blend-difference opacity-0 hero-anim">
+                <span>SCROLL TO EXPLORE</span>
+                <span>(2024-2025)</span>
+            </div>
+        </section>
+
+        <!-- Marquee Section -->
+        <section class="py-12 bg-dark-bg border-y border-white/10 overflow-hidden">
+            <div class="marquee-container font-display text-8xl md:text-9xl font-bold text-transparent stroke-text opacity-20 hover:opacity-100 transition-opacity duration-500" style="-webkit-text-stroke: 1px #fff;">
+                <div class="marquee-content">
+                    INTERACTION • WEBGL • DESIGN • DEVELOPMENT • THREE.JS • CREATIVE • INTERACTION • WEBGL • DESIGN • DEVELOPMENT • THREE.JS • CREATIVE •
+                </div>
+            </div>
+        </section>
+
+        <!-- Work Section -->
+        <section id="work" class="bg-dark-bg py-32 px-6 md:px-12 relative">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-24 border-b border-white/10 pb-8">
+                    <h2 class="font-display text-5xl md:text-7xl font-semibold reveal-heading">Selected<br>Works</h2>
+                    <p class="font-mono text-gray-400 mt-4 md:mt-0 reveal-heading max-w-xs">
+                        A curation of digital experiences designed to engage and inspire.
+                    </p>
+                </div>
+
+                <!-- Projects List -->
+                <div class="flex flex-col gap-32">
+                    
+                    <!-- Project 01 -->
+                    <div class="group relative grid grid-cols-1 md:grid-cols-12 gap-8 items-center project-item">
+                        <div class="md:col-span-7 overflow-hidden rounded-lg">
+                            <div class="overflow-hidden aspect-[16/10] relative">
+                                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop" 
+                                     alt="Project 1" 
+                                     class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0">
+                                <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-500"></div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-5 flex flex-col justify-center">
+                            <span class="font-mono text-purple-400 text-xs mb-4">01 / WEBGL</span>
+                            <h3 class="font-display text-4xl md:text-5xl font-medium mb-6 group-hover:text-purple-400 transition-colors">Neon Horizon</h3>
+                            <p class="text-gray-400 leading-relaxed mb-8">An immersive 3D racing experience built directly in the browser using Three.js and React. Awarded Site of the Day.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 border border-white/10 rounded-full text-xs text-gray-400">Three.js</span>
+                                <span class="px-3 py-1 border border-white/10 rounded-full text-xs text-gray-400">React</span>
+                                <span class="px-3 py-1 border border-white/10 rounded-full text-xs text-gray-400">GLSL</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 02 -->
+                    <div class="group relative grid grid-cols-1 md:grid-cols-12 gap-8 items-center project-item">
+                        <div class="md:col-span-5 md:order-1 order-2 flex flex-col justify-center">
+                            <span class="font-mono text-blue-400 text-xs mb-4">02 / FINTECH</span>
+                            <h3 class="font-display text-4xl md:text-5xl font-medium mb-6 group-hover:text-blue-400 transition-colors">Ether Wallet</h3>
+                            <p class="text-gray-400 leading-relaxed mb-8">A next-generation cryptocurrency dashboard focusing on clarity, security, and real-time data visualization.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 border border-white/10 rounded-full text-xs text-gray-400">Vue.js</span>
+                                <span class="px-3 py-1 border border-white/10 rounded-full text-xs text-gray-400">D3.js</span>
+                                <span class="px-3 py-1 border border-white/10 rounded-full text-xs text-gray-400">Tailwind</span>
+                            </div>
+                        </div>
+                        <div class="md:col-span-7 md:order-2 order-1 overflow-hidden rounded-lg">
+                            <div class="overflow-hidden aspect-[16/10] relative">
+                                <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=2832&auto=format&fit=crop" 
+                                     alt="Project 2" 
+                                     class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Services / About -->
+        <section id="about" class="bg-[#0A0A0A] py-32 px-6 md:px-12">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16">
+                <div>
+                    <h2 class="font-display text-4xl md:text-5xl mb-8 leading-tight">We build digital products that <span class="text-gray-500">defy expectations.</span></h2>
+                    <p class="text-lg text-gray-400 leading-relaxed mb-8">
+                        My approach combines technical precision with artistic direction. Every pixel serves a purpose, and every interaction tells a story. I don't just write code; I craft experiences.
+                    </p>
+                    <a href="#contact" class="hover-magnetic inline-block text-white border-b border-white pb-1">Read full bio</a>
+                </div>
+                <div>
+                    <div class="border-t border-white/10 py-6 hover:bg-white/5 transition-colors px-4 cursor-default group">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-display text-2xl group-hover:translate-x-4 transition-transform duration-300">Development</h3>
+                            <span class="font-mono text-xs opacity-50">+</span>
+                        </div>
+                    </div>
+                    <div class="border-t border-white/10 py-6 hover:bg-white/5 transition-colors px-4 cursor-default group">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-display text-2xl group-hover:translate-x-4 transition-transform duration-300">Creative Direction</h3>
+                            <span class="font-mono text-xs opacity-50">+</span>
+                        </div>
+                    </div>
+                    <div class="border-t border-white/10 py-6 hover:bg-white/5 transition-colors px-4 cursor-default group">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-display text-2xl group-hover:translate-x-4 transition-transform duration-300">WebGL / 3D</h3>
+                            <span class="font-mono text-xs opacity-50">+</span>
+                        </div>
+                    </div>
+                    <div class="border-t border-b border-white/10 py-6 hover:bg-white/5 transition-colors px-4 cursor-default group">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-display text-2xl group-hover:translate-x-4 transition-transform duration-300">UI/UX Design</h3>
+                            <span class="font-mono text-xs opacity-50">+</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer id="contact" class="bg-black text-white pt-32 pb-12 px-6 md:px-12 border-t border-white/10">
+            <div class="max-w-7xl mx-auto text-center mb-32">
+                <p class="font-mono text-sm mb-8 text-gray-500">HAVE AN IDEA?</p>
+                <a href="mailto:hello@alex.dev" class="hover-magnetic block font-display text-[12vw] leading-none font-bold hover:text-gray-300 transition-colors">
+                    LET'S TALK
+                </a>
+            </div>
+
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-end gap-8 font-mono text-xs text-gray-500 uppercase">
+                <div class="flex flex-col gap-2">
+                    <span>Local Time: <span id="footer-time">00:00</span></span>
+                    <span>© 2025 VINEET. All Rights Reserved.</span>
+                </div>
+                <div class="flex gap-8">
+                    <a href="https://www.instagram.com/the_vineetthakur/" class="hover:text-white transition-colors">Instagram</a>
+                    <a href="#" class="hover:text-white transition-colors">Twitter/X</a>
+                    <a href="https://www.linkedin.com/in/vineet-verma-b80359250/" class="hover:text-white transition-colors">LinkedIn</a>
+                    <a href="#" class="hover:text-white transition-colors">GitHub</a>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Register GSAP Plugin
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- 1. Custom Cursor Logic ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        // QuickSetter for performance
+        const setCursorX = gsap.quickSetter(cursorDot, "x", "px");
+        const setCursorY = gsap.quickSetter(cursorDot, "y", "px");
+        const setOutlineX = gsap.quickSetter(cursorOutline, "x", "px");
+        const setOutlineY = gsap.quickSetter(cursorOutline, "y", "px");
+
+        window.addEventListener("mousemove", (e) => {
+            setCursorX(e.clientX);
+            setCursorY(e.clientY);
+            // Add slight delay/easing for the outline using regular Tween
+            gsap.to(cursorOutline, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.15,
+                ease: "power2.out"
+            });
+        });
+
+        // Magnetic Hover Effect
+        const magneticElements = document.querySelectorAll('.hover-magnetic');
+        magneticElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+                gsap.to(el, { x: 0, y: 0, duration: 0.2 });
+            });
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const distanceX = (e.clientX - centerX) * 0.3; // Attraction strength
+                const distanceY = (e.clientY - centerY) * 0.3;
+                
+                gsap.to(el, {
+                    x: distanceX,
+                    y: distanceY,
+                    duration: 0.2,
+                    ease: "power2.out"
+                });
+            });
+        });
+
+
+        // --- 2. Preloader ---
+        const counterElement = document.querySelector('.counter');
+        let count = 0;
+        
+        // Simulate loading
+        const updateCounter = () => {
+            count += Math.floor(Math.random() * 10) + 1;
+            if (count > 100) count = 100;
+            counterElement.textContent = count + "%";
+            
+            if (count < 100) {
+                setTimeout(updateCounter, 50);
+            } else {
+                // Preloader Exit Animation
+                const tl = gsap.timeline();
+                
+                tl.to('.preloader', {
+                    yPercent: -100,
+                    duration: 1.2,
+                    ease: "power4.inOut",
+                    delay: 0.2
+                })
+                .to('#spline-container', {
+                    opacity: 1,
+                    duration: 1
+                }, "-=0.5")
+                .to('.hero-anim', {
+                    y: 0,
+                    opacity: 1,
+                    stagger: 0.1,
+                    duration: 1,
+                    ease: "power3.out"
+                }, "-=0.5")
+                .to('.hero-btn-anim', {
+                    opacity: 1,
+                    duration: 1
+                }, "-=0.5");
+            }
+        };
+        
+        updateCounter();
+
+
+        // --- 3. Scroll Animations ---
+        
+        // Parallax for Projects
+        gsap.utils.toArray('.project-item').forEach(item => {
+            gsap.from(item, {
+                y: 100,
+                opacity: 0,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: item,
+                    start: "top 80%",
+                    end: "top 50%",
+                    scrub: 1
+                }
+            });
+        });
+
+        // Reveal Headings
+        gsap.utils.toArray('.reveal-heading').forEach(text => {
+            gsap.from(text, {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: text,
+                    start: "top 85%",
+                }
+            });
+        });
+
+
+        // --- 4. Clock Functionality ---
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('clock').textContent = timeString + " GMT";
+            document.getElementById('footer-time').textContent = timeString;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+    </script>
+</body>
+</html>
